@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firefighter service record demo</title>
+<meta name="claude:search" content="An anonymized demo of a firefighter service record card. It shows years of service, fire and EMS call counts with peer rank and the next milestone, career milestone badges, and a level with a vertical progress bar styled like reflective turnout trim. The member is a composite, not a real person. Similar to a game profile or achievement card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-proud: a keepsake for a crew member, calm and exact, not a toy
+   IDEA the riveted accountability tag and apparatus-door lettering of a fire station
+   PICTURE the card itself: portrait plate, two accolade plates, milestone tags, a vertical level bar striped like reflective turnout trim
+   COLOUR apparatus red band, warm white plates, charcoal ink, reflective lime trim as the one accent
+   TYPE Saira Condensed 800 for lettering, Saira for text
+   LAYOUT laptop: portrait | record | level column, milestones across the foot; phone: name, portrait, accolades, level bar laid flat, milestones */
+:root{color-scheme:light dark;--bg:light-dark(#f2efe9,#121314);--card:light-dark(#ffffff,#1d1f21);--plate:light-dark(#f7f5f1,#26292c);--ink:light-dark(#1b1c1e,#f1efeb);--soft:light-dark(#5e6166,#a9adb3);--line:light-dark(#dedad2,#34383c);--red:light-dark(#b3141c,#d3262e);--redk:light-dark(#8c0f15,#a51b22);--lime:#d4f24a;--steel:light-dark(#c9ccd0,#6f747a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+.note{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--soft);margin:0 0 18px;max-width:72ch}
+.note b{color:var(--ink);font-weight:600}
+.pill{flex:none;background:var(--ink);color:var(--card);font:600 13px/1 Saira,sans-serif;padding:6px 9px;border-radius:4px;margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.band{background:var(--red);color:#fff;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;padding:22px clamp(18px,3vw,32px) 18px;position:relative}
+.band::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--redk)}
+.band h1{font:800 clamp(34px,5vw,50px)/1.02 "Saira Condensed",sans-serif;letter-spacing:-.01em;margin:0}
+.band .who{font-size:17px;opacity:.92;margin-top:4px}
+.svc{text-align:right}
+.svc strong{display:block;font:800 clamp(40px,6vw,60px)/1 "Saira Condensed",sans-serif}
+.svc span{font-size:14px;opacity:.9}
+.body{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 110px;gap:clamp(16px,2.4vw,28px);padding:clamp(18px,3vw,32px)}
+.rivet{position:relative;background:var(--plate);border:1px solid var(--line);border-radius:10px}
+.rivet::before,.rivet::after{content:"";position:absolute;top:9px;width:7px;height:7px;border-radius:50%;background:var(--steel);box-shadow:inset 0 -1px 0 rgba(0,0,0,.25)}
+.rivet::before{left:9px}.rivet::after{right:9px}
+.portrait{padding:22px 16px 16px;display:flex;flex-direction:column;gap:14px}
+.portrait svg{width:100%;height:auto;display:block;border-radius:8px}
+blockquote{margin:0;font-size:15px;line-height:1.45}
+blockquote p{margin:0 0 6px}
+blockquote small{color:var(--soft);font-size:13px}
+.rec{display:flex;flex-direction:column;gap:16px}
+.seg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+.seg div{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:600 14px Saira,sans-serif;min-height:40px;padding:0 14px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.seg button:focus-visible{outline:3px solid var(--lime);outline-offset:-3px}
+.acc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.plate{padding:24px 18px 16px}
+.plate h2{font:600 15px/1.2 Saira,sans-serif;color:var(--soft);margin:0 0 2px}
+.big{font:800 clamp(44px,6vw,64px)/1 "Saira Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.rank{font-weight:600;margin-top:6px}
+.next{font-size:14px;color:var(--soft)}
+.meter{height:8px;border-radius:4px;background:var(--line);margin:10px 0 8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--red);border-radius:4px;transition:width .4s ease}
+.ytd{font-size:13px;color:var(--soft);border-top:1px dashed var(--line);padding-top:8px;margin-top:10px}
+.lvl{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 10px 14px}
+.lvl .tag{font:600 13px Saira,sans-serif;color:var(--soft)}
+.lvl .num{font:800 54px/1 "Saira Condensed",sans-serif}
+.tube{position:relative;width:46px;flex:1;min-height:220px;border-radius:8px;background:var(--line);overflow:hidden;border:1px solid var(--line)}
+.fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(90deg,var(--lime) 0 30%,#e8eaec 30% 70%,var(--lime) 70%);transition:height .6s ease}
+.lvl .xp{font-size:13px;color:var(--soft);text-align:center;line-height:1.3;font-variant-numeric:tabular-nums}
+.foot{border-top:1px solid var(--line);padding:18px clamp(18px,3vw,32px) 22px}
+.foot h2{font:600 15px Saira,sans-serif;color:var(--soft);margin:0 0 12px}
+.ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.m{display:flex;align-items:center;gap:12px;padding:14px 14px 12px 14px}
+.m svg{flex:none;width:52px;height:58px}
+.m b{display:block;font:800 22px/1.05 "Saira Condensed",sans-serif}
+.m span{font-size:14px;color:var(--soft)}
+.m.tbd b{color:var(--soft)}
+.src{font-size:13px;color:var(--soft);margin:16px 0 0;max-width:80ch}
+@media(max-width:760px){.body{grid-template-columns:minmax(0,1fr)}.portrait{flex-direction:row;align-items:center}.portrait svg{width:120px;flex:none}.lvl{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;padding:22px 16px 16px}.tube{order:3;flex:1 1 100%;width:auto;min-height:0;height:22px}.fill{top:0;bottom:0;left:0;right:auto;height:auto!important;background:linear-gradient(180deg,var(--lime) 0 30%,#e8eaec 30% 70%,var(--lime) 70%)}.lvl .xp{text-align:left}}
+@media(max-width:560px){.acc,.ms{grid-template-columns:minmax(0,1fr)}.svc{text-align:left}}
+@media(prefers-reduced-motion:reduce){.meter i,.fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="note"><span class="pill">Demo</span><span><b>This member is not a real person.</b> Each figure is a real value from RRFA crew records, taken at a set percentile across 220 members, so the card looks real without showing anyone's record.</span></p>
+
+  <article class="card" aria-label="Service record">
+    <header class="band">
+      <div>
+        <h1>Demo Member</h1>
+        <div class="who">Engineer · name withheld</div>
+      </div>
+      <div class="svc"><strong>14</strong><span>years of service · hired 2012</span></div>
+    </header>
+
+    <div class="body">
+      <section class="rivet portrait" aria-label="Portrait and quote">
+        <svg viewBox="0 0 200 200" role="img" aria-label="Illustrated portrait placeholder">
+          <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f45"/><stop offset="1" stop-color="#1f2226"/></linearGradient></defs>
+          <rect width="200" height="200" fill="url(#sky)"/>
+          <path d="M28 200c4-40 30-58 72-58s68 18 72 58z" fill="#262a2f"/>
+          <path d="M28 200c4-40 30-58 72-58v58z" fill="#2f343a"/>
+          <rect x="34" y="176" width="132" height="9" fill="#d4f24a"/><rect x="34" y="185" width="132" height="5" fill="#e8eaec"/><rect x="34" y="190" width="132" height="9" fill="#d4f24a"/>
+          <path d="M86 132h28v18c0 8-28 8-28 0z" fill="#b98a6b"/>
+          <circle cx="100" cy="104" r="32" fill="#c99a7a"/>
+          <path d="M100 72a32 32 0 0 1 32 32h-32z" fill="#b98a6b"/>
+          <path d="M58 92c0-30 18-46 42-46s42 16 42 46z" fill="#b3141c"/>
+          <path d="M100 46c24 0 42 16 42 46h-42z" fill="#8c0f15"/>
+          <path d="M44 92h112c6 0 6 9 0 9H44c-6 0-6-9 0-9z" fill="#8c0f15"/>
+          <path d="M92 50h16v34H92z" fill="#e8eaec" opacity=".85"/>
+          <rect x="88" y="62" width="24" height="18" rx="3" fill="#f2c94c"/>
+        </svg>
+        <blockquote><p>"Check the rig, learn the streets, look after your crew."</p><small>Sample quote. Members would write their own.</small></blockquote>
+      </section>
+
+      <section class="rec" aria-label="Accolades">
+        <div class="seg"><span>Count fire calls as</span><div role="group" aria-label="Fire call definition"><button id="strict" aria-pressed="true">Fire only</button><button id="broad" aria-pressed="false">All non-medical</button></div></div>
+        <div class="acc" id="acc"></div>
+      </section>
+
+      <section class="rivet lvl" aria-label="Level">
+        <span class="tag">Level</span>
+        <span class="num" id="lv"></span>
+        <div class="tube" role="progressbar" aria-label="Progress to next level" id="tube" aria-valuemin="0" aria-valuemax="100"><div class="fill" id="fill"></div></div>
+        <span class="xp" id="xp"></span>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <h2>Milestones</h2>
+      <div class="ms" id="ms"></div>
+    </footer>
+  </article>
+
+  <p class="src">Calls are counted from 2021 (NFIRS crew rows 2021 to 2025, NERIS from 2026), so career totals start then even for long-serving members. Categories follow NERIS disciplines. The hire and promotion years are illustrative. The badge ladder and level curve are placeholders until they are decided.</p>
+</div>
+<script>
+{
+const D={peers:220,peersYtd:157,
+  series:{
+    strict:{label:"Fire calls",n:149,rank:34,ytd:26,ytdRank:24},
+    broad:{label:"Non-medical calls",n:753,rank:34,ytd:null,ytdRank:null},
+    ems:{label:"EMS calls",n:2050,rank:45,ytd:393,ytdRank:32}},
+  xp:6196,level:15,
+  milestones:[
+    {t:"Hired",y:"2012",s:"Firefighter"},
+    {t:"Promoted",y:"2019",s:"Engineer"},
+    {t:"2,000 EMS calls",y:"2026",s:"Third badge not yet defined",tbd:true}]};
+const ladder=[10,25,50,100,250,500,1000,2500,5000,10000];
+const fmt=n=>n.toLocaleString("en-US");
+const ord=n=>{const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+const plate=(k,o)=>{
+  const earned=Math.max(0,...ladder.filter(t=>t<=o.n)),next=ladder.find(t=>t>o.n);
+  const pct=next?Math.round((o.n-earned)/(next-earned)*100):100;
+  const ytd=o.ytd==null?"2026 count for this definition not shown in the demo":`2026 so far: ${fmt(o.ytd)} · ${ord(o.ytdRank)} of ${D.peersYtd}`;
+  return `<div class="rivet plate"><h2>${o.label}</h2><div class="big">${fmt(o.n)}</div>
+  <div class="rank">${ord(o.rank)} of ${D.peers} members</div>
+  <div class="meter" role="progressbar" aria-label="${o.label}: progress to next badge" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+  <div class="next">${next?`Next badge at ${fmt(next)} · ${fmt(next-o.n)} to go`:"Top badge earned"}</div>
+  <div class="ytd">${ytd}</div></div>`};
+const acc=document.getElementById("acc"),bS=document.getElementById("strict"),bB=document.getElementById("broad");
+const render=mode=>{acc.innerHTML=plate(mode,D.series[mode])+plate("ems",D.series.ems);bS.setAttribute("aria-pressed",mode==="strict");bB.setAttribute("aria-pressed",mode==="broad")};
+bS.addEventListener("click",()=>render("strict"));
+bB.addEventListener("click",()=>render("broad"));
+render("strict");
+const lo=25*D.level**2,hi=25*(D.level+1)**2,p=Math.round((D.xp-lo)/(hi-lo)*100);
+document.getElementById("lv").textContent=D.level;
+document.getElementById("fill").style.height=p+"%";
+document.getElementById("fill").style.width=window.matchMedia("(max-width:760px)").matches?p+"%":"";
+document.getElementById("tube").setAttribute("aria-valuenow",p);
+document.getElementById("xp").textContent=`${fmt(D.xp)} XP · ${fmt(hi-D.xp)} to level ${D.level+1}`;
+const mq=window.matchMedia("(max-width:760px)");
+mq.addEventListener("change",e=>{document.getElementById("fill").style.width=e.matches?p+"%":""});
+const tag=(m)=>`<svg viewBox="0 0 52 58" aria-hidden="true"><path d="M26 2l22 12v28L26 56 4 42V14z" fill="${m.tbd?"var(--line)":"var(--red)"}"/><path d="M26 2l22 12v28L26 56z" fill="${m.tbd?"var(--steel)":"var(--redk)"}"/><circle cx="26" cy="12" r="3" fill="var(--card)"/><text x="26" y="36" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="13" fill="#fff">${m.y}</text></svg>`;
+document.getElementById("ms").innerHTML=D.milestones.map(m=>`<div class="rivet m${m.tbd?" tbd":""}">${tag(m)}<div><b>${m.t}</b><span>${m.s}</span></div></div>`).join("");
+}
+</script>
+</body>
+</html>
