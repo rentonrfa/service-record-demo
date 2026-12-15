@@ -41,11 +41,6 @@ blockquote{margin:0;font-size:15px;line-height:1.45}
 blockquote p{margin:0 0 6px}
 blockquote small{color:var(--soft);font-size:13px}
 .rec{display:flex;flex-direction:column;gap:16px}
-.seg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
-.seg div{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{font:600 14px Saira,sans-serif;min-height:40px;padding:0 14px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
-.seg button:focus-visible{outline:3px solid var(--lime);outline-offset:-3px}
 .acc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .plate{padding:24px 18px 16px}
 .plate h2{font:600 15px/1.2 Saira,sans-serif;color:var(--soft);margin:0 0 2px}
@@ -109,7 +104,6 @@ blockquote small{color:var(--soft);font-size:13px}
       </section>
 
       <section class="rec" aria-label="Accolades">
-        <div class="seg"><span>Count fire calls as</span><div role="group" aria-label="Fire call definition"><button id="strict" aria-pressed="true">Fire only</button><button id="broad" aria-pressed="false">All non-medical</button></div></div>
         <div class="acc" id="acc"></div>
       </section>
 
@@ -127,14 +121,13 @@ blockquote small{color:var(--soft);font-size:13px}
     </footer>
   </article>
 
-  <p class="src">Calls are counted from 2021 (NFIRS crew rows 2021 to 2025, NERIS from 2026), so career totals start then even for long-serving members. Categories follow NERIS disciplines. The hire and promotion years are illustrative. The badge ladder and level curve are placeholders until they are decided.</p>
+  <p class="src">Calls are counted from 2021 (NFIRS crew rows 2021 to 2025, NERIS from 2026), so career totals start then even for long-serving members. Fire calls count every non-medical call (fires, alarms, hazards, service and good-intent calls); EMS calls are medical calls; rescues are counted separately. Categories follow NERIS disciplines. The hire and promotion years are illustrative. The badge ladder and level curve are placeholders until they are decided.</p>
 </div>
 <script>
 {
 const D={peers:220,peersYtd:157,
   series:{
-    strict:{label:"Fire calls",n:149,rank:34,ytd:26,ytdRank:24},
-    broad:{label:"Non-medical calls",n:753,rank:34,ytd:null,ytdRank:null},
+    fire:{label:"Fire calls",n:753,rank:34,ytd:142,ytdRank:24},
     ems:{label:"EMS calls",n:2050,rank:45,ytd:393,ytdRank:32}},
   xp:6196,level:15,
   milestones:[
@@ -147,17 +140,13 @@ const ord=n=>{const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]
 const plate=(k,o)=>{
   const earned=Math.max(0,...ladder.filter(t=>t<=o.n)),next=ladder.find(t=>t>o.n);
   const pct=next?Math.round((o.n-earned)/(next-earned)*100):100;
-  const ytd=o.ytd==null?"2026 count for this definition not shown in the demo":`2026 so far: ${fmt(o.ytd)} · ${ord(o.ytdRank)} of ${D.peersYtd}`;
+  const ytd=`2026 so far: ${fmt(o.ytd)} · ${ord(o.ytdRank)} of ${D.peersYtd}`;
   return `<div class="rivet plate"><h2>${o.label}</h2><div class="big">${fmt(o.n)}</div>
   <div class="rank">${ord(o.rank)} of ${D.peers} members</div>
   <div class="meter" role="progressbar" aria-label="${o.label}: progress to next badge" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
   <div class="next">${next?`Next badge at ${fmt(next)} · ${fmt(next-o.n)} to go`:"Top badge earned"}</div>
   <div class="ytd">${ytd}</div></div>`};
-const acc=document.getElementById("acc"),bS=document.getElementById("strict"),bB=document.getElementById("broad");
-const render=mode=>{acc.innerHTML=plate(mode,D.series[mode])+plate("ems",D.series.ems);bS.setAttribute("aria-pressed",mode==="strict");bB.setAttribute("aria-pressed",mode==="broad")};
-bS.addEventListener("click",()=>render("strict"));
-bB.addEventListener("click",()=>render("broad"));
-render("strict");
+document.getElementById("acc").innerHTML=plate("fire",D.series.fire)+plate("ems",D.series.ems);
 const lo=25*D.level**2,hi=25*(D.level+1)**2,p=Math.round((D.xp-lo)/(hi-lo)*100);
 document.getElementById("lv").textContent=D.level;
 document.getElementById("fill").style.height=p+"%";
